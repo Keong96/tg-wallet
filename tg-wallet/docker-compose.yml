@@ -1,0 +1,57 @@
+services:
+  # 数据库服务
+  tg-wallet-db:
+    image: postgres:15-alpine
+    container_name: tg-wallet-db-1
+    restart: always
+    environment:
+      POSTGRES_DB: tg_wallet_db
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5439:5432"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./db_data:/var/lib/postgresql/data
+    networks:
+      - caddy_net
+
+  # Web 应用服务 (Express API + EJS 钱包入口)
+  tg-wallet-app:
+    build: .
+    container_name: tg-wallet-app-1
+    restart: always
+    ports:
+      - "3009:3000"
+    environment:
+      - DB_HOST=tg-wallet-db-1
+      - DB_USER=postgres
+      - DB_NAME=tg_wallet_db
+      - DB_PORT=5432
+      - SESSION_SECRET=tg_wallet_secure_key_123
+      - OPS_USERNAME=您的OPS大厅账号名
+      - OPS_PASSWORD=您的OPS大厅密码
+    volumes:
+      - ./public:/app/public
+    depends_on:
+      - tg-wallet-db
+    networks:
+      - caddy_net
+
+  # 独立的 Telegram 机器人服务
+  tg-wallet-bot:
+    build: .
+    container_name: tg-wallet-bot-1
+    restart: always
+    command: node bot.js
+    environment:
+      - BOT_TOKEN=8698061281:AAFgdsahMivrnLkJEq3rEScNKWsaY_gkzx4
+      - APP_DOMAIN=http://185.230.143.41:3009
+    volumes:
+      - ./public:/app/public
+    networks:
+      - caddy_net
+
+# 只需要声明外部网络，不需要再声明 volumes 
+networks:
+  caddy_net:
+    external: true

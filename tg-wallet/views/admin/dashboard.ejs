@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>管理后台面板</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+        <span class="navbar-brand">系统管理控制台</span>
+        <a href="/admin/logout" class="btn btn-outline-danger btn-sm">安全退出</a>
+    </div>
+</nav>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- 用户管理 -->
+        <div class="col-md-7">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">用户管理列表</div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>TG ID</th>
+                                    <th>用户名</th>
+                                    <th>余额 (USDT)</th>
+                                    <th>注册时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% users.forEach(user => { %>
+                                    <tr>
+                                        <td><%= user.id %></td>
+                                        <td><code><%= user.telegram_id %></code></td>
+                                        <td><%= user.username %></td>
+                                        <td class="text-success fw-bold"><%= parseFloat(user.balance).toFixed(2) %></td>
+                                        <td><small><%= new Date(user.created_at).toLocaleString() %></small></td>
+                                        <td>
+                                            <button class="btn btn-warning btn-sm" onclick="editUser('<%= user.id %>', '<%= user.username %>', '<%= user.balance %>')">修改</button>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 交易账单 -->
+        <div class="col-md-5">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">全平台流水流水 (最新50条)</div>
+                <div class="card-body p-0" style="max-height: 600px; overflow-y: auto;">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>用户</th>
+                                <th>动作</th>
+                                <th>数量</th>
+                                <th>游戏/渠道</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% transactions.forEach(tx => { %>
+                                <tr>
+                                    <td><%= tx.user_name %></td>
+                                    <td>
+                                        <% if(tx.type === 'deposit') { %><span class="badge bg-success">充值</span><% } %>
+                                        <% if(tx.type === 'withdraw') { %><span class="badge bg-danger">提现</span><% } %>
+                                        <% if(tx.type === 'game_in') { %><span class="badge bg-info">转入</span><% } %>
+                                        <% if(tx.type === 'game_out') { %><span class="badge bg-warning text-dark">转出</span><% } %>
+                                    </td>
+                                    <td class="fw-bold"><%= parseFloat(tx.amount).toFixed(2) %></td>
+                                    <td><small><%= tx.game_name || '平台' %></small></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 修改用户模态框 -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" action="/admin/users/edit" method="POST">
+            <div class="modal-header">
+                <h5 class="modal-title">编辑用户资料</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit_userId" name="userId">
+                <div class="mb-3">
+                    <label class="form-label">用户备注昵称</label>
+                    <input type="text" class="form-control" id="edit_username" name="username" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">账户余额 (USDT)</label>
+                    <input type="number" step="0.0001" class="form-control" id="edit_balance" name="balance" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="submit" class="btn btn-primary">保存修改</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const editModal = new bootstrap.Modal(document.getElementById('editModal'));
+    function editUser(id, username, balance) {
+        document.getElementById('edit_userId').value = id;
+        document.getElementById('edit_username').value = username;
+        document.getElementById('edit_balance').value = parseFloat(balance).toFixed(2);
+        editModal.show();
+    }
+</script>
+</body>
+</html>

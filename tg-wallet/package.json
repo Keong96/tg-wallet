@@ -1,0 +1,21 @@
+{
+  "name": "tg-wallet",
+  "version": "1.0.0",
+  "description": "Starry Sky Wallet and Games",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.6.2",
+    "body-parser": "^1.20.2",
+    "ejs": "^3.1.9",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "node-telegram-bot-api": "^0.64.0",
+    "pg": "^8.11.5"
+  }
+}
